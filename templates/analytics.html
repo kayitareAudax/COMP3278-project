@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Analytics – HKUgram{% endblock %}
+{% block content %}
+<div class="container-wide">
+  <div class="analytics-header">Analytics</div>
+  <div class="page-subtitle" style="margin-bottom:28px">Platform overview and insights</div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-num">{{ total_users }}</div>
+      <div class="kpi-label">Total Users</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">{{ total_posts }}</div>
+      <div class="kpi-label">Total Posts</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">{{ total_likes }}</div>
+      <div class="kpi-label">Total Likes</div>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <!-- Top Posts -->
+    <div class="card" style="padding:24px">
+      <div class="section-title">🔥 Most Liked Posts</div>
+      <table class="analytics-table">
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th>Post</th>
+            <th style="text-align:right">Likes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in top_posts %}
+          <tr>
+            <td class="rank">{{ loop.index }}</td>
+            <td>
+              <div style="font-weight:500;font-size:0.875rem;margin-bottom:2px">
+                <a href="{{ url_for('profile', username=p.username) }}"
+                   style="color:var(--accent);font-size:0.78rem">@{{ p.username }}</a>
+              </div>
+              <div style="color:var(--text-muted);font-size:0.8rem;
+                          white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">
+                {{ p.content[:60] }}{% if p.content|length > 60 %}…{% endif %}
+              </div>
+            </td>
+            <td style="text-align:right;font-weight:600;color:var(--red)">
+              ♥ {{ p.like_count }}
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not top_posts %}
+          <tr><td colspan="3" style="color:var(--text-muted);font-size:0.875rem;text-align:center;padding:24px">No data yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Top Users -->
+    <div class="card" style="padding:24px">
+      <div class="section-title">⭐ Most Active Users</div>
+      <table class="analytics-table">
+        <thead>
+          <tr>
+            <th class="rank">#</th>
+            <th>User</th>
+            <th style="text-align:right">Posts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in top_users %}
+          <tr>
+            <td class="rank">{{ loop.index }}</td>
+            <td>
+              <a href="{{ url_for('profile', username=u.username) }}"
+                 style="font-weight:500;font-size:0.9rem">{{ u.username }}</a>
+              <div style="font-size:0.75rem;color:var(--text-muted)">
+                {{ u.likes_given }} likes · {{ u.comments_made }} comments
+              </div>
+            </td>
+            <td style="text-align:right;font-weight:600;color:var(--accent)">
+              {{ u.post_count }}
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not top_users %}
+          <tr><td colspan="3" style="color:var(--text-muted);font-size:0.875rem;text-align:center;padding:24px">No data yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

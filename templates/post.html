@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Post by {{ post.username }} – HKUgram{% endblock %}
+{% block content %}
+<div class="container">
+  <a href="{{ url_for('feed') }}"
+     style="display:inline-flex;align-items:center;gap:6px;font-size:0.875rem;
+            color:var(--text-muted);margin-bottom:24px;transition:color .2s"
+     onmouseover="this.style.color='var(--text)'"
+     onmouseout="this.style.color='var(--text-muted)'">
+    ← Back to Feed
+  </a>
+
+  <!-- Post -->
+  <div class="card post-card">
+    <div class="post-header">
+      <div class="avatar">{{ post.username[0].upper() }}</div>
+      <div class="post-meta">
+        <div class="post-author">
+          <a href="{{ url_for('profile', username=post.username) }}">{{ post.username }}</a>
+        </div>
+        <div class="post-time">{{ post.created_at[:16].replace('T',' ') }}</div>
+      </div>
+    </div>
+
+    <div class="post-body">
+      <p class="post-content" style="font-size:1.05rem">{{ post.content }}</p>
+      {% if post.image_url %}
+      <div class="post-image" style="margin-top:16px">
+        <img src="{{ post.image_url }}" alt="post image"
+             onerror="this.parentElement.style.display='none'">
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="post-actions">
+      <button class="btn-like {% if post.user_liked %}liked{% endif %}"
+              data-post-id="{{ post.post_id }}">
+        <span class="heart">{% if post.user_liked %}♥{% else %}♡{% endif %}</span>
+        <span class="like-count">{{ post.like_count }}</span>
+        <span style="margin-left:2px;font-size:0.8rem">Likes</span>
+      </button>
+
+      {% if post.user_id == session.user_id %}
+      <div class="post-delete">
+        <form method="post" action="{{ url_for('delete_post', post_id=post.post_id) }}"
+              onsubmit="return confirm('Delete this post?')">
+          <button type="submit" class="btn-delete">✕ Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Comments -->
+  <div class="comments-section">
+    <div class="section-title">Comments ({{ comments|length }})</div>
+
+    <form method="post" action="{{ url_for('add_comment', post_id=post.post_id) }}"
+          class="comment-form">
+      <div class="comment-input-row">
+        <input type="text" name="content" placeholder="Add a comment..." required maxlength="500">
+        <button type="submit" class="btn-submit-comment">Post</button>
+      </div>
+    </form>
+
+    {% if not comments %}
+    <div style="text-align:center;padding:24px;color:var(--text-dim);font-size:0.875rem">
+      No comments yet. Be the first!
+    </div>
+    {% endif %}
+
+    {% for c in comments %}
+    <div class="comment-item">
+      <div class="avatar" style="width:28px;height:28px;font-size:0.65rem;flex-shrink:0">
+        {{ c.username[0].upper() }}
+      </div>
+      <div class="comment-body">
+        <div>
+          <span class="comment-author">
+            <a href="{{ url_for('profile', username=c.username) }}">{{ c.username }}</a>
+          </span>
+          <span class="comment-time">{{ c.created_at[:16].replace('T',' ') }}</span>
+        </div>
+        <div class="comment-text">{{ c.content }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

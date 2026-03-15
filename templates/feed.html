@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Feed – HKUgram{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="sort-bar">
+    <span class="sort-label">Sort by</span>
+    <a href="{{ url_for('feed', sort='new') }}"
+       class="sort-btn {% if sort=='new' %}active{% endif %}">⏱ Newest</a>
+    <a href="{{ url_for('feed', sort='popular') }}"
+       class="sort-btn {% if sort=='popular' %}active{% endif %}">🔥 Popular</a>
+  </div>
+
+  {% if not posts %}
+  <div style="text-align:center;padding:60px 20px;color:var(--text-muted)">
+    <div style="font-size:2.5rem;margin-bottom:12px">✦</div>
+    <div style="font-size:1.1rem">No posts yet. Be the first!</div>
+    <a href="{{ url_for('new_post') }}" style="display:inline-block;margin-top:16px;
+       background:var(--accent);color:#000;padding:10px 22px;border-radius:6px;font-weight:600">
+      Create Post
+    </a>
+  </div>
+  {% endif %}
+
+  {% for p in posts %}
+  <div class="card post-card">
+    <div class="post-header">
+      <div class="avatar">{{ p.username[0].upper() }}</div>
+      <div class="post-meta">
+        <div class="post-author">
+          <a href="{{ url_for('profile', username=p.username) }}">{{ p.username }}</a>
+        </div>
+        <div class="post-time">{{ p.created_at[:16].replace('T',' ') }}</div>
+      </div>
+    </div>
+
+    <div class="post-body">
+      <p class="post-content">{{ p.content }}</p>
+      {% if p.image_url %}
+      <div class="post-image">
+        <img src="{{ p.image_url }}" alt="post image" loading="lazy"
+             onerror="this.parentElement.style.display='none'">
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="post-actions">
+      <button class="btn-like {% if p.user_liked %}liked{% endif %}"
+              data-post-id="{{ p.post_id }}">
+        <span class="heart">{% if p.user_liked %}♥{% else %}♡{% endif %}</span>
+        <span class="like-count">{{ p.like_count }}</span>
+      </button>
+
+      <a href="{{ url_for('view_post', post_id=p.post_id) }}" class="btn-comment-link">
+        💬 {{ p.comment_count }}
+      </a>
+
+      {% if p.user_id == session.user_id %}
+      <div class="post-delete">
+        <form method="post" action="{{ url_for('delete_post', post_id=p.post_id) }}"
+              onsubmit="return confirm('Delete this post?')">
+          <button type="submit" class="btn-delete">✕ Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

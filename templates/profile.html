@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ prof.username }} – HKUgram{% endblock %}
+{% block content %}
+<div class="container">
+
+  <div class="profile-header">
+    <div class="profile-avatar">{{ prof.username[0].upper() }}</div>
+    <div>
+      <div class="profile-name">{{ prof.username }}</div>
+      {% if prof.bio %}
+      <div class="profile-bio">{{ prof.bio }}</div>
+      {% endif %}
+      <div class="profile-bio" style="margin-top:4px">
+        Joined {{ prof.created_at[:10] }}
+      </div>
+      <div class="profile-stats">
+        <div class="stat">
+          <div class="stat-num">{{ stats.post_count if stats else 0 }}</div>
+          <div class="stat-label">Posts</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">{{ stats.likes_given if stats else 0 }}</div>
+          <div class="stat-label">Likes Given</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">{{ stats.comments_made if stats else 0 }}</div>
+          <div class="stat-label">Comments</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Posts by {{ prof.username }}</div>
+
+  {% if not posts %}
+  <div style="text-align:center;padding:40px;color:var(--text-muted)">
+    No posts yet.
+  </div>
+  {% endif %}
+
+  {% for p in posts %}
+  <div class="card post-card">
+    <div class="post-body" style="padding-top:20px">
+      <p class="post-content">{{ p.content }}</p>
+      {% if p.image_url %}
+      <div class="post-image">
+        <img src="{{ p.image_url }}" alt="post image" loading="lazy"
+             onerror="this.parentElement.style.display='none'">
+      </div>
+      {% endif %}
+    </div>
+    <div class="post-actions">
+      <span style="font-size:0.8rem;color:var(--text-muted)">
+        {{ p.created_at[:16].replace('T',' ') }}
+      </span>
+      <a href="{{ url_for('view_post', post_id=p.post_id) }}" class="btn-comment-link" style="margin-left:12px">
+        ♥ {{ p.like_count }}&nbsp;&nbsp;💬 {{ p.comment_count }}
+      </a>
+      {% if prof.user_id == session.user_id %}
+      <div class="post-delete">
+        <form method="post" action="{{ url_for('delete_post', post_id=p.post_id) }}"
+              onsubmit="return confirm('Delete this post?')">
+          <button type="submit" class="btn-delete">✕</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

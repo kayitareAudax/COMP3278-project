@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Register – HKUgram{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-logo">
+      HKUgram
+      <small>COMP 3278'26</small>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=True) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for cat,msg in messages %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="form-card">
+      <div class="form-title">Create account</div>
+      <div class="form-subtitle">Join HKUgram today</div>
+
+      <form method="post">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" placeholder="Choose a unique username" required autofocus>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Choose a password" required>
+        </div>
+        <div class="form-group">
+          <label>Bio <span style="font-size:.75rem;text-transform:none;font-weight:400">(optional)</span></label>
+          <input type="text" name="bio" placeholder="Tell us about yourself...">
+        </div>
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <div class="form-footer">
+        Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
